@@ -2,21 +2,25 @@
 
 import type { RetroSystem } from '@/hooks/useRetroSession'
 import { SystemPicker } from '../SystemPicker'
+import type { Rom } from './use-rom-search'
 import s from '../RetroLauncher.module.scss'
 
 export interface LaunchFormProps {
   system: RetroSystem | null
   onSystemChange: (system: RetroSystem | null) => void
-  romUrl: string
-  onRomUrlChange: (url: string) => void
+  query: string
+  onQueryChange: (query: string) => void
+  roms: Rom[]
+  romPath: string
+  onRomChange: (path: string) => void
   loading: boolean
   error: string | null
   onLaunch: () => void
 }
 
 export function LaunchForm(props: LaunchFormProps) {
-  const { system, romUrl, loading, error, onLaunch } = props
-  const disabled = system === null || romUrl.trim().length === 0 || loading
+  const { system, query, roms, romPath, loading, error, onLaunch } = props
+  const disabled = system === null || romPath === '' || loading
 
   return (
     <>
@@ -24,17 +28,33 @@ export function LaunchForm(props: LaunchFormProps) {
       <SystemPicker value={system} onChange={props.onSystemChange} />
 
       <label className={s.romLabel}>
-        ROM URL (from S3 or any URL)
+        Search games
         <input
           className={s.romInput}
-          type="url"
-          placeholder="http://localhost:9000/games/mario.nes"
-          value={romUrl}
+          type="search"
+          placeholder="Type part of a game's name"
+          value={query}
           onChange={e => {
-            props.onRomUrlChange(e.target.value)
+            props.onQueryChange(e.target.value)
           }}
         />
       </label>
+
+      <select
+        className={s.romList}
+        aria-label="Game"
+        size={8}
+        value={romPath}
+        onChange={e => {
+          props.onRomChange(e.target.value)
+        }}
+      >
+        {roms.map(rom => (
+          <option key={rom.path} value={rom.path}>
+            {rom.name}
+          </option>
+        ))}
+      </select>
 
       {error !== null && <p className={s.error}>{error}</p>}
 

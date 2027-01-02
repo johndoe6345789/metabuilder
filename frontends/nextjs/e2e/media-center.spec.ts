@@ -22,6 +22,17 @@ async function mockDbal(route: Route) {
   await route.fulfill({ status: 503 })
 }
 
+// Mock media daemon — the game library
+async function mockRoms(route: Route) {
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      roms: [{ name: 'Mario', path: 'nes/Mario.zip' }],
+    }),
+  })
+}
+
 // Mock media daemon — retro session creation
 async function mockRetroSession(route: Route) {
   await route.fulfill({
@@ -30,8 +41,8 @@ async function mockRetroSession(route: Route) {
     body: JSON.stringify({
       id: 'nes_test123',
       system: 'nes',
-      romPath: 'http://localhost:9000/games/mario.nes',
-      streamUrl: 'http://localhost:8088/hls/retro/nes_test123/index.m3u8',
+      romPath: 'nes/Mario.zip',
+      streamUrl: 'http://localhost:8889/retro/nes_test123/whep',
       startedAt: '1751500000',
     }),
   })
@@ -80,6 +91,8 @@ test.describe('Media Centre', () => {
       r.fulfill({ status: 200, body: '{}' })
     )
     await page.route('**/health**', mockDbal)
+    await page.route('**/api/retro/roms**', mockRoms)
+    await page.route('**/whep', r => r.fulfill({ status: 404, body: '' }))
   })
 
   test('page loads with three tabs', async ({ page }) => {
@@ -163,7 +176,7 @@ test.describe('Media Centre', () => {
     await expect(page.getByText('LIVE')).toBeVisible()
   })
 
-  test('retro tab — shows system picker with 8 systems', async ({ page }) => {
+  test('retro tab — offers the systems that have a core', async ({ page }) => {
     await page.goto(MEDIA_CENTRE)
     await page.getByRole('tab', { name: 'Retro Gaming' }).click()
 
@@ -172,12 +185,11 @@ test.describe('Media Centre', () => {
     ).toBeVisible()
     await expect(page.getByRole('button', { name: /SNES/i })).toBeVisible()
     await expect(page.getByRole('button', { name: /GBA/i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /PS1/i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /N64/i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /Arcade/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Genesis/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /N64/i })).toHaveCount(0)
   })
 
-  test('retro tab — Launch button disabled until system + URL both set', async ({
+  test('retro tab — Launch disabled until system + game chosen', async ({
     page,
   }) => {
     await page.goto(MEDIA_CENTRE)
@@ -186,62 +198,33 @@ test.describe('Media Centre', () => {
     const launchBtn = page.getByRole('button', { name: /Launch/i })
     await expect(launchBtn).toBeDisabled()
 
-    // Select NES only — still disabled (no ROM URL)
+    // Select NES only — still disabled (no game chosen)
     await page.getByRole('button', { name: 'NES 1983', exact: true }).click()
     await expect(launchBtn).toBeDisabled()
 
-    // Add ROM URL — now enabled
-    await page
-      .getByPlaceholder(/localhost:9000.*nes/i)
-      .fill('http://localhost:9000/games/mario.nes')
+    await page.getByLabel('Game', { exact: true }).selectOption('nes/Mario.zip')
     await expect(launchBtn).toBeEnabled()
   })
 
-  test('retro tab — Launch sends POST to media daemon and shows stream', async ({
+  test('retro tab — Launch shows the stream, Stop clears it', async ({
     page,
   }) => {
-    await page.route('**/api/retro/sessions', mockRetroSession)
-    await page.route('**/index.m3u8', r => r.fulfill({ status: 404, body: '' }))
-
-    await page.goto(MEDIA_CENTRE)
-    await page.getByRole('tab', { name: 'Retro Gaming' }).click()
-
-    await page.getByRole('button', { name: 'NES 1983', exact: true }).click()
-    await page
-      .getByPlaceholder(/localhost:9000.*nes/i)
-      .fill('http://localhost:9000/games/mario.nes')
-
-    await page.getByRole('button', { name: /Launch NES/i }).click()
-
-    // Video player should appear with the stream
-    await expect(page.locator('video')).toBeVisible({ timeout: 5000 })
-    await expect(page.getByText(/NES — session nes_test/)).toBeVisible()
-
-    // Stop session button should appear
-    await expect(
-      page.getByRole('button', { name: 'Stop session' })
-    ).toBeVisible()
-  })
-
-  test('retro tab — Stop session clears the player', async ({ page }) => {
     await page.route('**/api/retro/sessions', mockRetroSession)
     await page.route('**/api/retro/sessions/**', r =>
       r.fulfill({ status: 204, body: '' })
     )
-    await page.route('**/index.m3u8', r => r.fulfill({ status: 404, body: '' }))
 
     await page.goto(MEDIA_CENTRE)
     await page.getByRole('tab', { name: 'Retro Gaming' }).click()
     await page.getByRole('button', { name: 'NES 1983', exact: true }).click()
-    await page
-      .getByPlaceholder(/localhost:9000.*nes/i)
-      .fill('http://localhost:9000/games/mario.nes')
+    await page.getByLabel('Game', { exact: true }).selectOption('nes/Mario.zip')
     await page.getByRole('button', { name: /Launch NES/i }).click()
+
     await expect(page.locator('video')).toBeVisible({ timeout: 5000 })
+    await expect(page.getByText(/NES — session nes_test/)).toBeVisible()
 
     await page.getByRole('button', { name: 'Stop session' }).click()
 
-    // Back to system picker
     await expect(
       page.getByRole('button', { name: 'NES 1983', exact: true })
     ).toBeVisible()

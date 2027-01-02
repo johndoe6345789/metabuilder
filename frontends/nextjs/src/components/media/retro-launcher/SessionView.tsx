@@ -1,7 +1,7 @@
 'use client'
 
 import type { RetroSession } from '@/hooks/useRetroSession'
-import { VideoPlayer } from '../VideoPlayer'
+import { GameStream } from './GameStream'
 import { GamepadPad } from './GamepadPad'
 import s from '../RetroLauncher.module.scss'
 
@@ -14,10 +14,9 @@ export interface SessionViewProps {
 export function SessionView({ session, onPress, onStop }: SessionViewProps) {
   return (
     <>
-      <VideoPlayer
-        src={session.streamUrl}
+      <GameStream
+        url={session.streamUrl}
         title={`${session.system.toUpperCase()} — session ${session.id.slice(0, 8)}`}
-        autoPlay
       />
       <GamepadPad onPress={onPress} />
       <button className={s.stopBtn} onClick={onStop}>

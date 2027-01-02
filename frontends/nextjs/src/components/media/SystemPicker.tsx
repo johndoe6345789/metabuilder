@@ -7,15 +7,13 @@ interface System {
   era: string
 }
 
+// The systems the media service has an emulator core for.
 const SYSTEMS: System[] = [
   { id: 'nes', label: 'NES', era: '1983' },
   { id: 'snes', label: 'SNES', era: '1990' },
   { id: 'gb', label: 'Game Boy', era: '1989' },
   { id: 'gba', label: 'GBA', era: '2001' },
   { id: 'genesis', label: 'Genesis', era: '1988' },
-  { id: 'ps1', label: 'PS1', era: '1994' },
-  { id: 'n64', label: 'N64', era: '1996' },
-  { id: 'arcade', label: 'Arcade', era: 'MAME' },
 ]
 
 interface Props {

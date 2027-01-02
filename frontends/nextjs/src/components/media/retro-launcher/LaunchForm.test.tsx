@@ -6,22 +6,25 @@ import { LaunchForm } from './LaunchForm'
 const base = {
   system: null,
   onSystemChange: vi.fn(),
-  romUrl: '',
-  onRomUrlChange: vi.fn(),
+  query: '',
+  onQueryChange: vi.fn(),
+  roms: [{ name: 'Mario', path: 'nes/Mario.zip' }],
+  romPath: '',
+  onRomChange: vi.fn(),
   loading: false,
   error: null,
   onLaunch: vi.fn(),
-} as const
+}
 
 describe('LaunchForm', () => {
-  it('disables Launch with no system or url chosen', () => {
+  it('disables Launch with no system or game chosen', () => {
     render(<LaunchForm {...base} />)
     const button = screen.getByText(/Launch/).closest('button')
     expect(button?.disabled).toBe(true)
   })
 
-  it('enables Launch once a system and url are set', () => {
-    render(<LaunchForm {...base} system="nes" romUrl="http://x/game.nes" />)
+  it('enables Launch once a system and game are chosen', () => {
+    render(<LaunchForm {...base} system="nes" romPath="nes/Mario.zip" />)
     const button = screen.getByText('Launch NES game').closest('button')
     expect(button?.disabled).toBe(false)
   })
@@ -36,13 +39,24 @@ describe('LaunchForm', () => {
     expect(screen.getByText('Failed to start')).toBeTruthy()
   })
 
-  it('reports url changes', () => {
-    const onRomUrlChange = vi.fn()
-    render(<LaunchForm {...base} onRomUrlChange={onRomUrlChange} />)
-    fireEvent.change(screen.getByPlaceholderText(/games\/mario/), {
-      target: { value: 'http://x/y.nes' },
+  it('reports search and game changes', () => {
+    const onQueryChange = vi.fn()
+    const onRomChange = vi.fn()
+    render(
+      <LaunchForm
+        {...base}
+        onQueryChange={onQueryChange}
+        onRomChange={onRomChange}
+      />
+    )
+    fireEvent.change(screen.getByPlaceholderText(/game's name/), {
+      target: { value: 'mar' },
     })
-    expect(onRomUrlChange).toHaveBeenCalledWith('http://x/y.nes')
+    fireEvent.change(screen.getByLabelText('Game'), {
+      target: { value: 'nes/Mario.zip' },
+    })
+    expect(onQueryChange).toHaveBeenCalledWith('mar')
+    expect(onRomChange).toHaveBeenCalledWith('nes/Mario.zip')
   })
 
   it('calls onLaunch when clicked', () => {
@@ -51,7 +65,7 @@ describe('LaunchForm', () => {
       <LaunchForm
         {...base}
         system="nes"
-        romUrl="http://x/game.nes"
+        romPath="nes/Mario.zip"
         onLaunch={onLaunch}
       />
     )

@@ -113,3 +113,22 @@
     background: color-mix(in srgb, #c62828 10%, transparent);
   }
 }
+
+.romList {
+  width: 100%;
+  border-radius: 8px;
+  padding: 6px;
+  background: var(--card, #fff);
+  color: var(--foreground);
+}
+
+.stream {
+  margin: 0;
+}
+
+.video {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000;
+  image-rendering: pixelated;
+}

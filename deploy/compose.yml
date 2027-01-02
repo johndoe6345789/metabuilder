@@ -322,6 +322,63 @@ services:
       NEXT_PUBLIC_SENTRY_DISABLED: "true"
     networks: [metabuilder]
 
+  # Media service (github.com/johndoe6345789/media_center): runs libretro
+  # cores on the server, and MediaMTX serves their picture and sound to the
+  # browser over WebRTC. Opt-in, `--profile media`. There is no published
+  # media-daemon image; the Jenkins pipeline builds one.
+  #
+  # Games are read from the object store, bucket "roms", one folder per
+  # console (No-Intro names). ROMS_S3_ACCESS_KEY/SECRET_KEY must name an
+  # api_keys row that can read it (see the object-store README).
+  #
+  # Ports are bound to this machine only: the daemon's API has no login.
+  media-daemon:
+    image: ${MEDIA_IMAGE:-localhost:5000/johndoe6345789/metabuilder/media-daemon:latest}
+    container_name: metabuilder-media-daemon
+    profiles: [media]
+    restart: unless-stopped
+    depends_on:
+      mediamtx:
+        condition: service_started
+      object-store:
+        condition: service_healthy
+    environment:
+      MEDIA_RTSP_URL: rtsp://mediamtx:8554
+      # Where the browser reaches MediaMTX.
+      MEDIA_WEBRTC_URL: http://localhost:8889
+      ROMS_S3_URL: http://object-store:9000
+      ROMS_S3_BUCKET: roms
+      ROMS_S3_ACCESS_KEY: ${ROMS_S3_ACCESS_KEY:-}
+      ROMS_S3_SECRET_KEY: ${ROMS_S3_SECRET_KEY:-}
+    volumes:
+      - retro-system:/data/system
+      - retro-saves:/data/saves
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks: [metabuilder]
+
+  mediamtx:
+    image: bluenviron/mediamtx:1.23.0
+    container_name: metabuilder-mediamtx
+    profiles: [media]
+    restart: unless-stopped
+    environment:
+      MTX_HLS: "no"
+      MTX_RTMP: "no"
+      MTX_SRT: "no"
+      # Address the browser sends WebRTC media to; Docker hides the real one.
+      MTX_WEBRTCADDITIONALHOSTS: ${MEDIA_PUBLIC_HOST:-127.0.0.1}
+    ports:
+      - "127.0.0.1:8889:8889"
+      - "127.0.0.1:8189:8189/udp"
+    networks: [metabuilder]
+
 networks:
   metabuilder:
     driver: bridge
@@ -335,3 +392,5 @@ volumes:
   elasticsearch-data:
   objectstore-postgres-data:
   objectstore-data:
+  retro-system:
+  retro-saves:

@@ -5,19 +5,22 @@ import type { RetroSystem } from '@/hooks/useRetroSession'
 import { useRetroSession } from '@/hooks/useRetroSession'
 import { useKeyboardInput } from './retro-launcher/use-keyboard-input'
 import { LaunchForm } from './retro-launcher/LaunchForm'
+import { useRomSearch } from './retro-launcher/use-rom-search'
 import { SessionView } from './retro-launcher/SessionView'
 import s from './RetroLauncher.module.scss'
 
 export function RetroLauncher() {
   const [system, setSystem] = useState<RetroSystem | null>(null)
-  const [romUrl, setRomUrl] = useState('')
+  const [query, setQuery] = useState('')
+  const [romPath, setRomPath] = useState('')
+  const roms = useRomSearch(system, query)
   const { session, loading, error, start, stop, sendInput } = useRetroSession()
 
   useKeyboardInput(session !== null, sendInput)
 
   const handleLaunch = async () => {
-    if (system === null || romUrl.trim().length === 0) return
-    await start(system, romUrl.trim())
+    if (system === null || romPath === '') return
+    await start(system, romPath)
   }
 
   return (
@@ -25,9 +28,15 @@ export function RetroLauncher() {
       {session === null ? (
         <LaunchForm
           system={system}
-          onSystemChange={setSystem}
-          romUrl={romUrl}
-          onRomUrlChange={setRomUrl}
+          onSystemChange={next => {
+            setSystem(next)
+            setRomPath('')
+          }}
+          query={query}
+          onQueryChange={setQuery}
+          roms={roms}
+          romPath={romPath}
+          onRomChange={setRomPath}
           loading={loading}
           error={error}
           onLaunch={() => {
