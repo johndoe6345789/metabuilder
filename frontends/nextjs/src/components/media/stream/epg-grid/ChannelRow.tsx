@@ -1,6 +1,6 @@
 'use client'
 
-import type { ScheduledChannel } from '../useTvChannels'
+import type { EpgEntry, ScheduledChannel } from '../useTvChannels'
 import { hueFor } from '../hue'
 import { inWindow } from './timeline-blocks'
 import { ProgramBlock } from './ProgramBlock'
@@ -14,6 +14,7 @@ export interface ChannelRowProps {
   windowEnd: Date
   busyId: string | null
   onWatch: (channelId: string, title: string) => void
+  onRecord?: (entry: EpgEntry) => void
 }
 
 export function ChannelRow({
@@ -24,6 +25,7 @@ export function ChannelRow({
   windowEnd,
   busyId,
   onWatch,
+  onRecord,
 }: ChannelRowProps) {
   const hue = hueFor(ch.id)
   const blocks = inWindow(ch.epgEntries, windowStart, windowEnd)
@@ -59,6 +61,7 @@ export function ChannelRow({
             onWatch={() => {
               onWatch(ch.id, ch.name)
             }}
+            onRecord={onRecord}
           />
         ))}
       </div>

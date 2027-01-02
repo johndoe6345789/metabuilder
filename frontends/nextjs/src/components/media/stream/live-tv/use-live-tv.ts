@@ -12,16 +12,22 @@ interface WatchTrigger {
  *  it there -- including reacting to an external "watch this one" signal
  *  from the hero's own "Watch now" button. */
 export function useLiveTv(externalWatchTrigger?: WatchTrigger | null) {
-  const { channels, loading, error, watch, stop } = useTvChannels()
+  const { channels, loading, error, refresh, watch, stop } = useTvChannels()
   const [nowWatching, setNowWatching] = useState<{
     id: string
     url: string
     title: string
+    movie?: boolean
   } | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const lastTriggerNonce = useRef<number | null>(null)
 
   const handleWatch = async (channelId: string, title: string) => {
+    // The movie channel's panel tunes in (and stays tuned) by itself.
+    if (channels.find(c => c.id === channelId)?.kind === 'movie') {
+      setNowWatching({ id: channelId, url: '', title, movie: true })
+      return
+    }
     setBusyId(channelId)
     try {
       const url = await watch(channelId)
@@ -54,6 +60,7 @@ export function useLiveTv(externalWatchTrigger?: WatchTrigger | null) {
     channels,
     loading,
     error,
+    refresh,
     nowWatching,
     busyId,
     handleWatch,

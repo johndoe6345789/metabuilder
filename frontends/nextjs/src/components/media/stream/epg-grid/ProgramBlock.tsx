@@ -12,6 +12,8 @@ export interface ProgramBlockProps {
   windowMs: number
   busy: boolean
   onWatch: () => void
+  /** Makes a programme still to come recordable. */
+  onRecord?: (entry: EpgEntry) => void
 }
 
 export function ProgramBlock({
@@ -22,6 +24,7 @@ export function ProgramBlock({
   windowMs,
   busy,
   onWatch,
+  onRecord,
 }: ProgramBlockProps) {
   const { left, width } = blockGeometry(entry, windowStart, windowMs)
   const isNow = isLiveNow(entry, clock)
@@ -37,11 +40,22 @@ export function ProgramBlock({
           width: `${width.toString()}%`,
         } as React.CSSProperties
       }
-      disabled={!isNow || busy}
-      onClick={onWatch}
-      title={entry.program.title}
+      disabled={busy || (!isNow && onRecord === undefined)}
+      onClick={() => {
+        if (isNow) onWatch()
+        else onRecord?.(entry)
+      }}
+      title={
+        isNow || onRecord === undefined
+          ? entry.program.title
+          : `${entry.recording ? 'Cancel recording' : 'Record'}: ${
+              entry.program.title
+            }`
+      }
     >
-      {isNow && <span className={s.blockLiveDot} />}
+      {(isNow || entry.recording === true) && (
+        <span className={s.blockLiveDot} />
+      )}
       <span className={s.blockTitle}>
         {busy && isNow ? 'Tuning in…' : entry.program.title}
       </span>

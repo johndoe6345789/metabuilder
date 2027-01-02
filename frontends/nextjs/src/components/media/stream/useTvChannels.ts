@@ -31,6 +31,8 @@ export interface TvChannel {
   viewers: number
   hls_url: string
   dash_url: string
+  /** 'movie' plays over WebRTC and can be recorded. */
+  kind?: 'movie'
   now_playing?: TvProgram
   next_program?: TvProgram
 }
@@ -41,6 +43,7 @@ export interface EpgEntry {
   program: TvProgram
   start_time: string
   end_time: string
+  recording?: boolean
 }
 
 // EPG entries (start/end times, works whether or not the channel is
@@ -60,7 +63,7 @@ export interface ScheduledChannel extends TvChannel {
 /** Attaches the now/next programme to each channel from the guide. */
 async function withGuide(raw: unknown[]): Promise<ScheduledChannel[]> {
   const channels = raw as TvChannel[]
-  const res = await fetch(`${MEDIA_API}/api/tv/epg?hours=6`)
+  const res = await fetch(`${MEDIA_API}/api/tv/epg?hours=24`)
   const epg: EpgEntry[] = res.ok
     ? (((await res.json()) as { epg?: EpgEntry[] }).epg ?? [])
     : []

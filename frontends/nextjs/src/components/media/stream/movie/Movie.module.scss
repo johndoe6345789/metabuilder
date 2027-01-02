@@ -1,0 +1,92 @@
+// Shares the --sh-* palette of the stream page.
+
+.video {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  background: #000;
+}
+
+.error {
+  color: var(--sh-red);
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--sh-border);
+  background: var(--sh-card);
+  color: var(--sh-text);
+  font-size: 0.85rem;
+
+  h3,
+  summary {
+    font-family: var(--sh-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+  }
+
+  summary {
+    cursor: pointer;
+    margin: 0;
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    border-top: 1px solid var(--sh-border);
+  }
+
+  time {
+    min-width: 7em;
+    color: var(--sh-text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.name {
+  flex: 1;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.button {
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--sh-border-strong);
+  background: transparent;
+  color: var(--sh-text);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--sh-red);
+    color: var(--sh-red);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+}

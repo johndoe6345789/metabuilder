@@ -1,6 +1,6 @@
 'use client'
 
-import type { ScheduledChannel } from './useTvChannels'
+import type { EpgEntry, ScheduledChannel } from './useTvChannels'
 import { useEpgClock } from './epg-grid/use-epg-clock'
 import { TimeHeader } from './epg-grid/TimeHeader'
 import { NowLine } from './epg-grid/NowLine'
@@ -11,9 +11,11 @@ interface Props {
   channels: ScheduledChannel[]
   busyId: string | null
   onWatch: (channelId: string, title: string) => void
+  onRecord?: (entry: EpgEntry) => void
 }
 
-export function EpgGrid({ channels, busyId, onWatch }: Props) {
+export function EpgGrid(props: Props) {
+  const { channels, busyId, onWatch, onRecord } = props
   const { clock, windowStart, windowEnd, slots, nowPct } = useEpgClock()
 
   return (
@@ -33,6 +35,7 @@ export function EpgGrid({ channels, busyId, onWatch }: Props) {
             windowEnd={windowEnd}
             busyId={busyId}
             onWatch={onWatch}
+            onRecord={ch.kind === 'movie' ? onRecord : undefined}
           />
         ))}
       </div>

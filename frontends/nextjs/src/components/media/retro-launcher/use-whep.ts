@@ -54,11 +54,11 @@ export function useWhep(url: string) {
         }
         await new Promise(resolve => setTimeout(resolve, RETRY_MS))
       }
-      if (!closed) setError('The game stream did not start')
+      if (!closed) setError('The stream did not start')
     }
 
     connect().catch(() => {
-      if (!closed) setError('Could not connect to the game stream')
+      if (!closed) setError('Could not connect to the stream')
     })
 
     return () => {

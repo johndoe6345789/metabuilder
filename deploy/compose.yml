@@ -350,7 +350,19 @@ services:
       ROMS_S3_BUCKET: roms
       ROMS_S3_ACCESS_KEY: ${ROMS_S3_ACCESS_KEY:-}
       ROMS_S3_SECRET_KEY: ${ROMS_S3_SECRET_KEY:-}
+      # Movie channels are optional seed data: none exists unless this names a
+      # seed file, e.g. /usr/share/media-daemon/seeds/scary-movie-channel.json
+      TV_SEED_FILE: ${TV_SEED_FILE:-}
+      # They read films from MOVIES_DIR, mounted read-only, or from the
+      # object store bucket "movies" (same folder layout).
+      MOVIES_S3_URL: http://object-store:9000
+      MOVIES_S3_BUCKET: movies
+      MOVIES_S3_ACCESS_KEY: ${MOVIES_S3_ACCESS_KEY:-${ROMS_S3_ACCESS_KEY:-}}
+      MOVIES_S3_SECRET_KEY: ${MOVIES_S3_SECRET_KEY:-${ROMS_S3_SECRET_KEY:-}}
     volumes:
+      - ${MOVIES_DIR:-movie-files}:/data/movies:ro
+      # Running order, folder choices and recordings.
+      - tv-data:/data/tv
       - retro-system:/data/system
       - retro-saves:/data/saves
     ports:
@@ -393,4 +405,6 @@ volumes:
   objectstore-postgres-data:
   objectstore-data:
   retro-system:
+  tv-data:
+  movie-files:
   retro-saves:

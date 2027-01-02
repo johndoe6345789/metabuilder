@@ -1,9 +1,15 @@
 'use client'
 
+import { useState } from 'react'
 import { useLiveTv } from './live-tv/use-live-tv'
 import { NowWatchingPanel } from './live-tv/NowWatchingPanel'
 import { EmptyChannelsNotice } from './live-tv/EmptyChannelsNotice'
 import { EpgGrid } from './EpgGrid'
+import { MovieLivePanel } from './movie/MovieLivePanel'
+import { RecordingPanel } from './movie/RecordingPanel'
+import { MovieExtras } from './movie/MovieExtras'
+import type { Recording } from './movie/movie-api'
+import { useRecordings } from './movie/use-recordings'
 import s from './LiveTvSection.module.scss'
 
 interface Props {
@@ -18,36 +24,77 @@ export function LiveTvSection({ externalWatchTrigger }: Props) {
     channels,
     loading,
     error,
+    refresh,
     nowWatching,
     busyId,
     handleWatch,
     handleStopWatching,
   } = useLiveTv(externalWatchTrigger)
+  const { recordings, toggle, remove } = useRecordings(refresh)
+  const [playing, setPlaying] = useState<Recording | null>(null)
 
   if (loading) return <div className={s.status}>Loading channels…</div>
   if (error !== null) return <div className={s.statusError}>{error}</div>
 
-  if (nowWatching !== null) {
+  const stop = () => {
+    void handleStopWatching()
+  }
+
+  if (playing !== null) {
     return (
-      <NowWatchingPanel
-        title={nowWatching.title}
-        url={nowWatching.url}
+      <RecordingPanel
+        recording={playing}
         onBack={() => {
-          void handleStopWatching()
+          setPlaying(null)
         }}
       />
     )
   }
 
+  if (nowWatching !== null) {
+    return nowWatching.movie ? (
+      <MovieLivePanel
+        channelId={nowWatching.id}
+        channelName={nowWatching.title}
+        onBack={stop}
+      />
+    ) : (
+      <NowWatchingPanel
+        title={nowWatching.title}
+        url={nowWatching.url}
+        onBack={stop}
+      />
+    )
+  }
+
   if (channels.length === 0) return <EmptyChannelsNotice />
+  const movies = channels.filter(c => c.kind === 'movie')
 
   return (
-    <EpgGrid
-      channels={channels}
-      busyId={busyId}
-      onWatch={(id, title) => {
-        void handleWatch(id, title)
-      }}
-    />
+    <>
+      <EpgGrid
+        channels={channels}
+        busyId={busyId}
+        onWatch={(id, title) => {
+          void handleWatch(id, title)
+        }}
+        onRecord={entry => {
+          void toggle(entry)
+        }}
+      />
+      {movies.length > 0 && (
+        <MovieExtras
+          channels={movies}
+          recordings={recordings}
+          onRecord={entry => {
+            void toggle(entry)
+          }}
+          onPlay={setPlaying}
+          onDelete={id => {
+            void remove(id)
+          }}
+        />
+      )}
+    </>
   )
 }
