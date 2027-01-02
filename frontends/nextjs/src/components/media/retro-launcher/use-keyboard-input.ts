@@ -11,7 +11,9 @@ export function useKeyboardInput(
 ) {
   const handleKey = useCallback(
     (e: KeyboardEvent, pressed: boolean) => {
-      const btn = KEY_MAP[e.key]
+      // Shift (Select) turns "z" into "Z"; both are the same key here.
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
+      const btn = KEY_MAP[key]
       if (btn === undefined) return
       e.preventDefault()
       void sendInput(btn, pressed)

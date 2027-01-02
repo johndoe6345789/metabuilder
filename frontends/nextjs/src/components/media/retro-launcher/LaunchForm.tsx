@@ -3,6 +3,7 @@
 import type { RetroSystem } from '@/hooks/useRetroSession'
 import { SystemPicker } from '../SystemPicker'
 import type { Rom } from './use-rom-search'
+import { ControlsGuide } from './ControlsGuide'
 import s from '../RetroLauncher.module.scss'
 
 export interface LaunchFormProps {
@@ -16,6 +17,7 @@ export interface LaunchFormProps {
   loading: boolean
   error: string | null
   onLaunch: () => void
+  padName?: string | null
 }
 
 export function LaunchForm(props: LaunchFormProps) {
@@ -61,9 +63,7 @@ export function LaunchForm(props: LaunchFormProps) {
       <button className={s.launch} disabled={disabled} onClick={onLaunch}>
         {loading ? 'Launching…' : `Launch ${system?.toUpperCase() ?? ''} game`}
       </button>
-      <p className={s.keyHint}>
-        Keyboard: Arrows=D-Pad · Z=A · X=B · Enter=Start · Shift=Select
-      </p>
+      <ControlsGuide system={system} padName={props.padName ?? null} />
     </>
   )
 }

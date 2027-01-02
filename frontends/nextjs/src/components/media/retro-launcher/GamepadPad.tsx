@@ -20,6 +20,13 @@ export function GamepadPad({ onPress }: GamepadPadProps) {
           onPointerUp={() => {
             onPress(btn, false)
           }}
+          // A mouse dragged off a held button never sends pointerup here.
+          onPointerLeave={e => {
+            if (e.buttons > 0) onPress(btn, false)
+          }}
+          onPointerCancel={() => {
+            onPress(btn, false)
+          }}
         >
           {btn}
         </button>

@@ -3,15 +3,18 @@
 import type { RetroSession } from '@/hooks/useRetroSession'
 import { GameStream } from './GameStream'
 import { GamepadPad } from './GamepadPad'
+import { ControlsGuide } from './ControlsGuide'
 import s from '../RetroLauncher.module.scss'
 
 export interface SessionViewProps {
   session: RetroSession
   onPress: (button: string, pressed: boolean) => void
   onStop: () => void
+  padName?: string | null
 }
 
-export function SessionView({ session, onPress, onStop }: SessionViewProps) {
+export function SessionView(props: SessionViewProps) {
+  const { session, onPress, onStop, padName = null } = props
   return (
     <>
       <GameStream
@@ -22,6 +25,7 @@ export function SessionView({ session, onPress, onStop }: SessionViewProps) {
       <button className={s.stopBtn} onClick={onStop}>
         Stop session
       </button>
+      <ControlsGuide system={session.system} padName={padName} />
     </>
   )
 }

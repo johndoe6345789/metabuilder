@@ -132,3 +132,22 @@
   background: #000;
   image-rendering: pixelated;
 }
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guideTable {
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  color: var(--foreground);
+
+  th,
+  td {
+    padding: 4px 12px 4px 0;
+    text-align: left;
+    border-bottom: 1px solid var(--border, #ddd);
+  }
+}
