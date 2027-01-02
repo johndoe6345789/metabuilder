@@ -4,6 +4,7 @@ import type { RetroSystem } from '@/hooks/useRetroSession'
 import { SystemPicker } from '../SystemPicker'
 import type { Rom } from './use-rom-search'
 import { ControlsGuide } from './ControlsGuide'
+import { BoxArt } from './BoxArt'
 import s from '../RetroLauncher.module.scss'
 
 export interface LaunchFormProps {
@@ -57,6 +58,8 @@ export function LaunchForm(props: LaunchFormProps) {
           </option>
         ))}
       </select>
+
+      {romPath !== '' && <BoxArt key={romPath} romPath={romPath} />}
 
       {error !== null && <p className={s.error}>{error}</p>}
 

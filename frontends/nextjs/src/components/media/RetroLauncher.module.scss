@@ -151,3 +151,10 @@
     border-bottom: 1px solid var(--border, #ddd);
   }
 }
+.boxArt {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  align-self: flex-start;
+  border-radius: 8px;
+}
